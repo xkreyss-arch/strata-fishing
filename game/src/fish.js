@@ -1,14 +1,47 @@
-// Species table and silhouettes. Every species owns a depth band, a body
-// shape, a colour signature and a pull pattern, so a fish reads as itself
-// even in a small screenshot cell.
+// Species table and silhouettes. 24 species across 6 waters, one per
+// depth band in each water. Every species owns a body shape, a colour
+// signature, a habit and a pull pattern, so a fish reads as itself —
+// and fights as itself — even in a small screenshot cell.
+// Row: id, water, name, band, depth range, length, colours, mark,
+// weight range, coin worth, pull pattern, awake times, habit, window, load.
+function sp(id, water, name, band, depth, len, body, belly, fin, mark, kg, coins, pull, times, habit, window, load) {
+  return { id, water, name, band, depth, len, body, belly, fin, mark, kg, coins, pull, times, habit, window, load };
+}
+const G = 'give', H = 'hold';
 export const SPECIES = [
-  { id: 'perch',  name: 'Perch',        band: 0, depth: [0.6, 3.4],  len: 62,  body: '#d9a441', belly: '#f2d492', fin: '#c2542e', mark: 'bars',   kg: [0.3, 1.1],  coins: 6,  pull: ['hold', 'give'],                 times: ['dawn', 'day', 'dusk'] },
-  { id: 'pike',   name: 'Pike',         band: 0, depth: [1.2, 4.2],  len: 118, body: '#6d7f3a', belly: '#cfd6a4', fin: '#4c5c28', mark: 'spots',  kg: [1.8, 5.4],  coins: 16, pull: ['give', 'give', 'hold'],         times: ['dawn', 'day'] },
-  { id: 'trout',  name: 'Rainbow Trout',band: 1, depth: [4.4, 8.6],  len: 92,  body: '#7fa3a8', belly: '#e8e4d2', fin: '#5d7f86', mark: 'stripe', kg: [0.9, 3.2],  coins: 14, pull: ['hold', 'give', 'hold'],         times: ['dawn', 'dusk', 'day'] },
-  { id: 'zander', name: 'Zander',       band: 2, depth: [8.8, 13.4], len: 104, body: '#9aa78e', belly: '#e6e8da', fin: '#6d7a62', mark: 'saddle', kg: [1.4, 4.6],  coins: 20, pull: ['give', 'hold', 'give', 'hold'], times: ['dusk', 'night'] },
-  { id: 'catfish',name: 'Wels Catfish', band: 3, depth: [13.6, 17.6],len: 142, body: '#4a4f57', belly: '#b9bcc0', fin: '#33373e', mark: 'whisker',kg: [4.5, 14.0], coins: 34, pull: ['give', 'give', 'hold', 'give'], times: ['night', 'dusk'] },
-  { id: 'burbot', name: 'Burbot',       band: 3, depth: [14.2, 18.0],len: 108, body: '#6b5a43', belly: '#d8c9a8', fin: '#4e4130', mark: 'mottle', kg: [1.2, 4.0],  coins: 24, pull: ['hold', 'hold', 'give'],         times: ['night'] },
+  // Glassmere Lake — clear trout water
+  sp('perch', 'glassmere', 'Perch', 0, [0.6, 3.4], 62, '#d9a441', '#f2d492', '#c2542e', 'bars', [0.3, 1.1], 6, [H, G], ['dawn', 'day', 'dusk'], 'shakes, then darts', 1.2, 0.8),
+  sp('trout', 'glassmere', 'Rainbow Trout', 1, [4.4, 8.6], 92, '#7fa3a8', '#e8e4d2', '#5d7f86', 'stripe', [0.9, 3.2], 14, [H, G, H], ['dawn', 'dusk', 'day'], 'shakes, runs, shakes', 1.05, 1.0),
+  sp('zander', 'glassmere', 'Zander', 2, [8.8, 13.4], 104, '#9aa78e', '#e6e8da', '#6d7a62', 'saddle', [1.4, 4.6], 20, [G, H, G, H], ['dusk', 'night'], 'run-shake, run-shake', 0.9, 1.15),
+  sp('catfish', 'glassmere', 'Wels Catfish', 3, [13.6, 17.6], 142, '#4a4f57', '#b9bcc0', '#33373e', 'whisker', [4.5, 14.0], 34, [G, G, H, G], ['night', 'dusk'], 'long runs, heavy load', 0.85, 1.45),
+  // Reedmarsh — green pike ambush
+  sp('pike', 'reedmarsh', 'Marsh Pike', 0, [1.2, 4.2], 118, '#6d7f3a', '#cfd6a4', '#4c5c28', 'spots', [1.8, 5.4], 16, [G, G, H], ['dawn', 'day'], 'runs twice, then shakes', 0.95, 1.1),
+  sp('tench', 'reedmarsh', 'Reed Tench', 1, [4.6, 8.2], 84, '#5a7a3c', '#d8c98a', '#3e5c2a', 'mottle', [0.8, 2.8], 12, [H, H, G], ['day', 'dusk'], 'double shake, slow run', 1.1, 0.9),
+  sp('siltbream', 'reedmarsh', 'Silt Bream', 2, [8.6, 12.8], 96, '#a89a6a', '#ece2c0', '#7a6c44', 'bars', [1.2, 3.8], 18, [H, G, G, H], ['dusk', 'day'], 'shakes, then two runs', 1.0, 1.05),
+  sp('burbot', 'reedmarsh', 'Burbot', 3, [14.2, 18.0], 108, '#6b5a43', '#d8c9a8', '#4e4130', 'mottle', [1.2, 4.0], 24, [H, H, G], ['night'], 'double shake, then runs', 0.95, 1.2),
+  // Embermere — warm volcanic spring
+  sp('rudd', 'embermere', 'Golden Rudd', 0, [0.6, 3.6], 66, '#e0a83c', '#f7e2a0', '#c46a2e', 'stripe', [0.4, 1.4], 8, [H, G, H], ['day', 'dawn'], 'quick shakes, short dart', 1.1, 0.85),
+  sp('emberchar', 'embermere', 'Ember Char', 1, [4.4, 8.8], 98, '#c45a3c', '#f2c492', '#8a3428', 'spots', [1.0, 3.6], 18, [G, H, G], ['dawn', 'dusk', 'day'], 'run, shake, run hotter', 0.95, 1.15),
+  sp('ashsturgeon', 'embermere', 'Ash Sturgeon', 2, [9.0, 13.6], 128, '#7a6a5e', '#d8ccc0', '#54463c', 'saddle', [2.6, 8.0], 28, [G, G, H, H], ['dusk', 'night'], 'two long runs, then holds', 0.9, 1.35),
+  sp('obsidianeel', 'embermere', 'Obsidian Eel', 3, [13.8, 18.0], 122, '#2e2a34', '#8a8296', '#1c1822', 'whisker', [1.6, 5.2], 30, [H, G, H, G, G], ['night'], 'shakes into a double run', 0.85, 1.3),
+  // Frostmere — cold arctic water
+  sp('iceperch', 'frostmere', 'Ice Perch', 0, [0.8, 3.8], 64, '#9ac4d4', '#eef6f8', '#5d8aa8', 'bars', [0.3, 1.2], 8, [H, H, G], ['day', 'dawn'], 'two shakes, cold dart', 1.15, 0.8),
+  sp('grayling', 'frostmere', 'Grayling', 1, [4.4, 8.4], 88, '#8aa8c4', '#e2ecf4', '#c47a9a', 'stripe', [0.7, 2.4], 15, [G, H, H], ['dawn', 'day'], 'runs, then double shake', 1.0, 0.95),
+  sp('arcticchar', 'frostmere', 'Arctic Char', 2, [8.8, 13.2], 102, '#c47a6a', '#f4dcc8', '#9a4a44', 'spots', [1.4, 4.8], 22, [H, G, G], ['dusk', 'day', 'dawn'], 'shake, then two runs', 0.95, 1.1),
+  sp('frostling', 'frostmere', 'Frostling', 3, [13.6, 17.8], 112, '#d8e6ee', '#ffffff', '#8ab0c8', 'mottle', [1.8, 6.0], 28, [G, H, G, G], ['night', 'dusk'], 'run-shake, double run', 0.9, 1.25),
+  // Brinewater Estuary — tidal snapper roots
+  sp('mullet', 'brinewater', 'Silver Mullet', 0, [0.6, 3.4], 78, '#b8c4c8', '#f0f4f2', '#7a9296', 'stripe', [0.6, 2.0], 10, [G, H, G], ['day', 'dawn'], 'dart, shake, dart', 1.05, 0.9),
+  sp('snapper', 'brinewater', 'Mangrove Snapper', 1, [4.6, 8.8], 94, '#b05a44', '#eec9a8', '#7e3a2c', 'saddle', [1.0, 3.8], 19, [H, G, H, G], ['dusk', 'day'], 'shake-run, shake-run', 0.95, 1.15),
+  sp('tarpon', 'brinewater', 'Young Tarpon', 2, [8.6, 12.6], 132, '#a8bcc4', '#eef4f6', '#6d8a94', 'spots', [2.2, 7.4], 30, [G, H, G, G], ['dawn', 'dusk'], 'runs, shakes, runs twice', 0.88, 1.4),
+  sp('brinecat', 'brinewater', 'Brine Catfish', 3, [13.6, 17.6], 138, '#4e5e5a', '#c2ccc4', '#34423e', 'whisker', [3.6, 11.0], 36, [G, G, G, H], ['night', 'dusk'], 'three long runs, then shakes', 0.85, 1.5),
+  // Moonmere — dark night feeders
+  sp('moonperch', 'moonmere', 'Moon Perch', 0, [0.8, 3.6], 68, '#c4c8e0', '#f2f2fa', '#7a82b0', 'bars', [0.4, 1.3], 9, [H, G, G], ['night', 'dusk'], 'shake, then two darts', 1.1, 0.85),
+  sp('silveride', 'moonmere', 'Silver Ide', 1, [4.4, 8.6], 90, '#aeb8cc', '#eef0f8', '#6d7a9e', 'stripe', [0.8, 2.8], 16, [G, H, G, H], ['dusk', 'night'], 'run-shake twice, pale', 0.95, 1.05),
+  sp('nightzander', 'moonmere', 'Night Zander', 2, [8.8, 13.4], 108, '#6d7a94', '#d4dae8', '#46536e', 'saddle', [1.6, 5.0], 24, [H, G, H, G, G], ['night'], 'alternates, ends double run', 0.88, 1.25),
+  sp('glasseel', 'moonmere', 'Glass Eel', 3, [13.8, 18.0], 118, '#9ad4d8', '#e8fbfc', '#5d9aa8', 'whisker', [1.2, 4.4], 32, [H, H, G, G], ['night'], 'double shake, double run', 0.9, 1.2),
 ];
+
+export function speciesInWater(waterId) { return SPECIES.filter((s) => s.water === waterId); }
 
 export function speciesById(id) { return SPECIES.find((s) => s.id === id); }
 

@@ -11,8 +11,10 @@ export function newFight(species, rng) {
     tension: 0.42,
     pattern: species.pull.slice(),
     step: 0,
+    stage: 1, // 2 = second wind: pattern grows, window shrinks
+    window: READ_WINDOW * species.window,
     phase: 'telegraph', // telegraph -> resolve -> telegraph ... -> caught|snapped|escaped
-    timer: READ_WINDOW,
+    timer: READ_WINDOW * species.window,
     lastRead: null, // 'right' | 'wrong' | 'late'
     flash: 0,
     rng,
@@ -33,7 +35,7 @@ export function answer(fight, choice) {
     fight.stamina -= 1 / (fight.pattern.length + 2);
     fight.tension = Math.max(0.18, fight.tension - 0.16);
   } else {
-    fight.tension += 0.30;
+    fight.tension += 0.30 * fight.species.load;
     fight.stamina -= 0.02;
   }
   advance(fight);
@@ -50,7 +52,7 @@ export function tickFight(fight, dt) {
   if (fight.timer <= 0) {
     fight.lastRead = 'late';
     fight.flash = 0.45;
-    fight.tension += 0.22;
+    fight.tension += 0.22 * fight.species.load;
     advance(fight);
     return 'late';
   }
@@ -59,7 +61,15 @@ export function tickFight(fight, dt) {
 
 function advance(fight) {
   fight.step += 1;
-  fight.timer = READ_WINDOW;
+  // Second wind: below half stamina the fish adds a pull to its pattern
+  // and answers come faster — the fight changes shape mid-way.
+  if (fight.stage === 1 && fight.stamina <= 0.45 && fight.stamina > 0) {
+    fight.stage = 2;
+    fight.pattern = [...fight.pattern, fight.pattern[0]];
+    fight.window *= 0.8;
+    fight.tension = Math.min(0.92, fight.tension + 0.12);
+  }
+  fight.timer = fight.window;
   if (fight.tension >= 1) fight.phase = 'snapped';
   else if (fight.stamina <= 0) fight.phase = 'caught';
 }

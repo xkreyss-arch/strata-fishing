@@ -18,15 +18,12 @@ export function yDepth(y, surfaceY, bottomY) {
   return ((y - surfaceY) / (bottomY - surfaceY)) * MAX_DEPTH;
 }
 
-export function drawWater(ctx, W, surfaceY, bottomY, time, t, activeBand) {
+export function drawWater(ctx, W, surfaceY, bottomY, time, t, activeBand, water) {
   const T = TIMES[time];
-  // base gradient cyan to ink
+  // base gradient: the current water's palette, surface to ink
   const g = ctx.createLinearGradient(0, surfaceY, 0, bottomY);
-  if (time === 'night') {
-    g.addColorStop(0, '#14405e'); g.addColorStop(0.35, '#0d2c48'); g.addColorStop(0.7, '#071c30'); g.addColorStop(1, '#030d1a');
-  } else {
-    g.addColorStop(0, '#57c4cf'); g.addColorStop(0.28, '#2b93ad'); g.addColorStop(0.58, '#16617f'); g.addColorStop(0.85, '#0a3a56'); g.addColorStop(1, '#052238');
-  }
+  const stops = time === 'night' ? water.night : water.water;
+  stops.forEach((col, i) => g.addColorStop(i / (stops.length - 1), col));
   ctx.fillStyle = g;
   ctx.fillRect(0, surfaceY, W, bottomY - surfaceY);
   // band tints + boundary lines
@@ -52,8 +49,8 @@ export function drawWater(ctx, W, surfaceY, bottomY, time, t, activeBand) {
   drawBottom(ctx, W, bottomY);
   drawParticles(ctx, W, surfaceY, bottomY, t);
   drawSurface(ctx, W, surfaceY, time, t);
-  drawRuler(ctx, surfaceY, bottomY);
-  drawBandLabels(ctx, W, surfaceY, bottomY, activeBand);
+  // ruler + band labels are drawn by main AFTER the fish, so no label
+  // ever sits behind a fish (panel round 2).
 }
 
 function drawShafts(ctx, W, surfaceY, bottomY, strength, t) {
@@ -153,11 +150,11 @@ function drawSurface(ctx, W, surfaceY, time, t) {
   }
 }
 
-function drawRuler(ctx, surfaceY, bottomY) {
+export function drawRuler(ctx, surfaceY, bottomY) {
   ctx.font = '700 15px system-ui, sans-serif';
   ctx.textAlign = 'left';
   for (const d of [0, 4, 9, 14, 18]) {
-    const y = depthY(d, surfaceY, bottomY);
+    const y = Math.min(depthY(d, surfaceY, bottomY), bottomY - 14);
     ctx.fillStyle = 'rgba(6,24,36,0.55)';
     ctx.fillRect(8, y - 11, 52, 22);
     ctx.fillStyle = '#dff4f8';
@@ -167,19 +164,24 @@ function drawRuler(ctx, surfaceY, bottomY) {
   }
 }
 
-function drawBandLabels(ctx, W, surfaceY, bottomY, activeBand) {
+export function drawBandLabels(ctx, W, surfaceY, bottomY, activeBand, bandSpecies) {
+  // Text only, no backing box: the label floats on the water instead of
+  // covering it, and main draws it after the fish so it stays readable.
   ctx.textAlign = 'right';
   for (let i = 0; i < BANDS.length; i++) {
     const b = BANDS[i];
     const y = depthY((b.from + b.to) / 2, surfaceY, bottomY);
-    ctx.fillStyle = 'rgba(6,24,36,0.45)';
-    ctx.beginPath(); ctx.roundRect(W - 150, y - 22, 138, 44, 10); ctx.fill();
-    ctx.font = '800 16px system-ui, sans-serif';
-    ctx.fillStyle = i === activeBand ? 'rgba(255,224,150,0.95)' : 'rgba(214,240,246,0.62)';
+    ctx.font = '800 15px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(6,24,36,0.55)';
+    ctx.fillText(b.name, W - 13, y - 1);
+    ctx.fillStyle = i === activeBand ? 'rgba(255,224,150,0.95)' : 'rgba(214,240,246,0.72)';
     ctx.fillText(b.name, W - 14, y - 2);
-    ctx.font = '600 13px system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(214,240,246,0.5)';
-    ctx.fillText(b.label, W - 14, y + 17);
+    ctx.font = '600 12.5px system-ui, sans-serif';
+    const who = bandSpecies && bandSpecies[i] ? bandSpecies[i].name.toLowerCase() : b.label;
+    ctx.fillStyle = 'rgba(6,24,36,0.5)';
+    ctx.fillText(who, W - 13, y + 16);
+    ctx.fillStyle = 'rgba(214,240,246,0.6)';
+    ctx.fillText(who, W - 14, y + 15);
   }
   ctx.textAlign = 'left';
 }

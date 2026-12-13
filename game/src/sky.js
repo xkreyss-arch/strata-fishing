@@ -8,12 +8,13 @@ export const TIMES = {
 };
 export const TIME_ORDER = ['dawn', 'day', 'dusk', 'night'];
 
-export function drawSky(ctx, W, surfaceY, time, t) {
+export function drawSky(ctx, W, surfaceY, time, t, water) {
   const T = TIMES[time];
   const g = ctx.createLinearGradient(0, 0, 0, surfaceY);
   g.addColorStop(0, T.sky[0]); g.addColorStop(0.62, T.sky[1]); g.addColorStop(1, T.sky[2]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, surfaceY);
+  if (water) { ctx.fillStyle = water.tint; ctx.fillRect(0, 0, W, surfaceY); }
   if (time === 'night') {
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     for (let i = 0; i < 90; i++) {
